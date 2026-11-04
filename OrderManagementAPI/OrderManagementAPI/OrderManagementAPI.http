@@ -1,6 +1,182 @@
 @OrderManagementAPI_HostAddress = http://localhost:5236
 
-GET {{OrderManagementAPI_HostAddress}}/weatherforecast/
+### Listar todos os produtos
+GET {{OrderManagementAPI_HostAddress}}/api/products
 Accept: application/json
 
-###
+### Consultar produto por ID
+GET {{OrderManagementAPI_HostAddress}}/api/products/1
+Accept: application/json
+
+### Consultar produto inexistente (404)
+GET {{OrderManagementAPI_HostAddress}}/api/products/999
+Accept: application/json
+
+### Consultar produto com ID inválido (400)
+GET {{OrderManagementAPI_HostAddress}}/api/products/0
+Accept: application/json
+
+### Criar encomenda com valor >= 100 (desconto de 10%)
+POST {{OrderManagementAPI_HostAddress}}/api/orders
+Content-Type: application/json
+
+{
+  "customerName": "João Silva",
+  "items": [
+    {
+      "productId": 1,
+      "quantity": 1
+    },
+    {
+      "productId": 3,
+      "quantity": 1
+    }
+  ]
+}
+
+### Criar encomenda com valor < 100 (sem desconto)
+POST {{OrderManagementAPI_HostAddress}}/api/orders
+Content-Type: application/json
+
+{
+  "customerName": "Maria Santos",
+  "items": [
+    {
+      "productId": 4,
+      "quantity": 1
+    }
+  ]
+}
+
+### Listar todas as encomendas
+GET {{OrderManagementAPI_HostAddress}}/api/orders
+Accept: application/json
+
+### Consultar encomenda por ID
+GET {{OrderManagementAPI_HostAddress}}/api/orders/1
+Accept: application/json
+
+### Alterar encomenda (recalcula no gRPC)
+PUT {{OrderManagementAPI_HostAddress}}/api/orders/1
+Content-Type: application/json
+
+{
+  "customerName": "João Silva Atualizado",
+  "items": [
+    {
+      "productId": 2,
+      "quantity": 1
+    }
+  ]
+}
+
+### Eliminar encomenda
+DELETE {{OrderManagementAPI_HostAddress}}/api/orders/2
+
+### Erro 400: Criar encomenda sem nome de cliente
+POST {{OrderManagementAPI_HostAddress}}/api/orders
+Content-Type: application/json
+
+{
+  "customerName": "",
+  "items": [
+    {
+      "productId": 1,
+      "quantity": 1
+    }
+  ]
+}
+
+### Erro 400: Criar encomenda com itens vazios
+POST {{OrderManagementAPI_HostAddress}}/api/orders
+Content-Type: application/json
+
+{
+  "customerName": "Teste Sem Itens",
+  "items": []
+}
+
+### Erro 400: Criar encomenda com quantidade inválida
+POST {{OrderManagementAPI_HostAddress}}/api/orders
+Content-Type: application/json
+
+{
+  "customerName": "Teste Quantidade Invalida",
+  "items": [
+    {
+      "productId": 1,
+      "quantity": 0
+    }
+  ]
+}
+
+### Erro 400: Criar encomenda com produto inexistente
+POST {{OrderManagementAPI_HostAddress}}/api/orders
+Content-Type: application/json
+
+{
+  "customerName": "Teste Produto Inexistente",
+  "items": [
+    {
+      "productId": 999,
+      "quantity": 1
+    }
+  ]
+}
+
+### Erro 400: Consultar encomenda com ID inválido
+GET {{OrderManagementAPI_HostAddress}}/api/orders/0
+Accept: application/json
+
+### Erro 404: Consultar encomenda inexistente
+GET {{OrderManagementAPI_HostAddress}}/api/orders/999
+Accept: application/json
+
+### Erro 404: Alterar encomenda inexistente
+PUT {{OrderManagementAPI_HostAddress}}/api/orders/999
+Content-Type: application/json
+
+{
+  "customerName": "Inexistente",
+  "items": [
+    {
+      "productId": 1,
+      "quantity": 1
+    }
+  ]
+}
+
+### Erro 404: Eliminar encomenda inexistente
+DELETE {{OrderManagementAPI_HostAddress}}/api/orders/999
+
+### Erro 409 Conflict: Criar encomenda com produto repetido
+POST {{OrderManagementAPI_HostAddress}}/api/orders
+Content-Type: application/json
+
+{
+  "customerName": "Teste Produto Repetido",
+  "items": [
+    {
+      "productId": 1,
+      "quantity": 1
+    },
+    {
+      "productId": 1,
+      "quantity": 2
+    }
+  ]
+}
+
+### Erro 503 Service Unavailable: Servidor gRPC Python offline
+POST {{OrderManagementAPI_HostAddress}}/api/orders
+Content-Type: application/json
+
+{
+  "customerName": "Teste Servidor Offline",
+  "items": [
+    {
+      "productId": 1,
+      "quantity": 1
+    }
+  ]
+}

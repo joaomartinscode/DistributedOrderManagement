@@ -24,7 +24,7 @@ _sym_db = _symbol_database.Default()
 
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x16order_calculator.proto\"4\n\x17OrderCalculationRequest\x12\x19\n\x05items\x18\x01 \x03(\x0b\x32\n.OrderItem\"1\n\tOrderItem\x12\x12\n\nunit_price\x18\x01 \x01(\x01\x12\x10\n\x08quantity\x18\x02 \x01(\x05\"M\n\x18OrderCalculationResponse\x12\x10\n\x08subtotal\x18\x01 \x01(\x01\x12\x10\n\x08\x64iscount\x18\x02 \x01(\x01\x12\r\n\x05total\x18\x03 \x01(\x01\x32X\n\x0fOrderCalculator\x12\x45\n\x0e\x43\x61lculateOrder\x12\x18.OrderCalculationRequest\x1a\x19.OrderCalculationResponseb\x06proto3')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x16order_calculator.proto\":\n\x17OrderCalculationRequest\x12\x1f\n\x05items\x18\x01 \x03(\x0b\x32\x10.CalculationItem\"7\n\x0f\x43\x61lculationItem\x12\x12\n\nunit_price\x18\x01 \x01(\x01\x12\x10\n\x08quantity\x18\x02 \x01(\x05\"M\n\x18OrderCalculationResponse\x12\x10\n\x08subtotal\x18\x01 \x01(\x01\x12\x10\n\x08\x64iscount\x18\x02 \x01(\x01\x12\r\n\x05total\x18\x03 \x01(\x01\x32X\n\x0fOrderCalculator\x12\x45\n\x0e\x43\x61lculateOrder\x12\x18.OrderCalculationRequest\x1a\x19.OrderCalculationResponseb\x06proto3')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
@@ -32,11 +32,11 @@ _builder.BuildTopDescriptorsAndMessages(DESCRIPTOR, 'order_calculator_pb2', _glo
 if not _descriptor._USE_C_DESCRIPTORS:
   DESCRIPTOR._loaded_options = None
   _globals['_ORDERCALCULATIONREQUEST']._serialized_start=26
-  _globals['_ORDERCALCULATIONREQUEST']._serialized_end=78
-  _globals['_ORDERITEM']._serialized_start=80
-  _globals['_ORDERITEM']._serialized_end=129
-  _globals['_ORDERCALCULATIONRESPONSE']._serialized_start=131
-  _globals['_ORDERCALCULATIONRESPONSE']._serialized_end=208
-  _globals['_ORDERCALCULATOR']._serialized_start=210
-  _globals['_ORDERCALCULATOR']._serialized_end=298
+  _globals['_ORDERCALCULATIONREQUEST']._serialized_end=84
+  _globals['_CALCULATIONITEM']._serialized_start=86
+  _globals['_CALCULATIONITEM']._serialized_end=141
+  _globals['_ORDERCALCULATIONRESPONSE']._serialized_start=143
+  _globals['_ORDERCALCULATIONRESPONSE']._serialized_end=220
+  _globals['_ORDERCALCULATOR']._serialized_start=222
+  _globals['_ORDERCALCULATOR']._serialized_end=310
 # @@protoc_insertion_point(module_scope)

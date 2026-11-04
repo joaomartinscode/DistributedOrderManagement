@@ -5,10 +5,10 @@ service OrderCalculator {
 }
 
 message OrderCalculationRequest {
-    repeated OrderItem items = 1;
+    repeated CalculationItem items = 1;
 }
 
-message OrderItem {
+message CalculationItem {
     double unit_price = 1;
     int32 quantity = 2;
 }

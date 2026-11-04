@@ -9,10 +9,10 @@ DESCRIPTOR: _descriptor.FileDescriptor
 class OrderCalculationRequest(_message.Message):
     __slots__ = ("items",)
     ITEMS_FIELD_NUMBER: _ClassVar[int]
-    items: _containers.RepeatedCompositeFieldContainer[OrderItem]
-    def __init__(self, items: _Optional[_Iterable[_Union[OrderItem, _Mapping]]] = ...) -> None: ...
+    items: _containers.RepeatedCompositeFieldContainer[CalculationItem]
+    def __init__(self, items: _Optional[_Iterable[_Union[CalculationItem, _Mapping]]] = ...) -> None: ...
 
-class OrderItem(_message.Message):
+class CalculationItem(_message.Message):
     __slots__ = ("unit_price", "quantity")
     UNIT_PRICE_FIELD_NUMBER: _ClassVar[int]
     QUANTITY_FIELD_NUMBER: _ClassVar[int]
