@@ -1,0 +1,20 @@
+syntax = "proto3";
+
+service OrderCalculator {
+    rpc CalculateOrder (OrderCalculationRequest) returns (OrderCalculationResponse);
+}
+
+message OrderCalculationRequest {
+    repeated OrderItem items = 1;
+}
+
+message OrderItem {
+    double unit_price = 1;
+    int32 quantity = 2;
+}
+
+message OrderCalculationResponse {
+    double subtotal = 1;
+    double discount = 2;
+    double total = 3;
+}
