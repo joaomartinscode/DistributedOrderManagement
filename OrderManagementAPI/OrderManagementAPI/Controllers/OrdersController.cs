@@ -43,7 +43,7 @@ namespace OrderManagementAPI.Controllers
             }
 
             _logger.LogInformation("Recebido pedido para consultar a encomenda {OrderId}.", id);
-            var order = _ordersData.GetById(id);
+            Order? order = _ordersData.GetById(id);
 
             if (order == null)
             {
@@ -58,7 +58,8 @@ namespace OrderManagementAPI.Controllers
         {
             _logger.LogInformation("Recebido pedido para criar nova encomenda.");
 
-            var validationError = ValidateAndSetPrices(order);
+            IActionResult? validationError = ValidateAndSetPrices(order);
+
             if (validationError != null)
             {
                 return validationError;
@@ -66,7 +67,7 @@ namespace OrderManagementAPI.Controllers
 
             try
             {
-                var calc = await CalculateOrderWithGrpc(order.Items);
+                OrderCalculationResponse calc = await CalculateOrderWithGrpc(order.Items);
                 order.Subtotal = (decimal)calc.Subtotal;
                 order.Discount = (decimal)calc.Discount;
                 order.Total = (decimal)calc.Total;
@@ -86,7 +87,7 @@ namespace OrderManagementAPI.Controllers
                 return StatusCode(503, "Serviço de cálculo indisponível.");
             }
 
-            var savedOrder = _ordersData.Add(order);
+            Order savedOrder = _ordersData.Add(order);
 
             _logger.LogInformation("Encomenda {OrderId} criada com sucesso. Total: {Total:F2} €", savedOrder.Id, savedOrder.Total);
             return CreatedAtAction(nameof(GetOrder), new { id = savedOrder.Id }, savedOrder);
@@ -102,13 +103,13 @@ namespace OrderManagementAPI.Controllers
 
             _logger.LogInformation("Recebido pedido para alterar a encomenda {OrderId}.", id);
 
-            var existingOrder = _ordersData.GetById(id);
+            Order? existingOrder = _ordersData.GetById(id);
             if (existingOrder == null)
             {
                 return NotFound("Encomenda não encontrada.");
             }
 
-            var validationError = ValidateAndSetPrices(order);
+            IActionResult? validationError = ValidateAndSetPrices(order);
             if (validationError != null)
             {
                 return validationError;
@@ -117,7 +118,7 @@ namespace OrderManagementAPI.Controllers
             decimal subtotal, discount, total;
             try
             {
-                var calc = await CalculateOrderWithGrpc(order.Items);
+                OrderCalculationResponse calc = await CalculateOrderWithGrpc(order.Items);
                 subtotal = (decimal)calc.Subtotal;
                 discount = (decimal)calc.Discount;
                 total = (decimal)calc.Total;
@@ -148,7 +149,7 @@ namespace OrderManagementAPI.Controllers
                 return NotFound("Encomenda não encontrada para atualização.");
             }
 
-            var updatedOrder = _ordersData.GetById(id);
+            Order? updatedOrder = _ordersData.GetById(id);
             _logger.LogInformation("Encomenda {OrderId} alterada com sucesso. Novo Total: {Total:F2} €", id, updatedOrder?.Total);
             return Ok(updatedOrder);
         }
@@ -163,7 +164,7 @@ namespace OrderManagementAPI.Controllers
 
             _logger.LogInformation("Recebido pedido para eliminar a encomenda {OrderId}.", id);
 
-            var existing = _ordersData.GetById(id);
+            Order? existing = _ordersData.GetById(id);
             if (existing == null)
             {
                 return NotFound("Encomenda não encontrada.");
@@ -176,11 +177,11 @@ namespace OrderManagementAPI.Controllers
 
         private async Task<OrderCalculationResponse> CalculateOrderWithGrpc(List<OrderItem> items)
         {
-            using var channel = GrpcChannel.ForAddress(_grpcUrl);
-            var client = new OrderCalculator.OrderCalculatorClient(channel);
+            using GrpcChannel channel = GrpcChannel.ForAddress(_grpcUrl);
+            OrderCalculator.OrderCalculatorClient client = new(channel);
 
-            var request = new OrderCalculationRequest();
-            foreach (var item in items)
+            OrderCalculationRequest request = new();
+            foreach (OrderItem item in items)
             {
                 request.Items.Add(new CalculationItem
                 {
@@ -209,9 +210,9 @@ namespace OrderManagementAPI.Controllers
                 return BadRequest("A encomenda deve conter pelo menos um produto.");
             }
 
-            List<int> seenProductIds = new List<int>();
+            List<int> seenProductIds = [];
 
-            foreach (var item in order.Items)
+            foreach (OrderItem item in order.Items)
             {
                 if (item.ProductId <= 0)
                 {
@@ -229,7 +230,7 @@ namespace OrderManagementAPI.Controllers
                 }
                 seenProductIds.Add(item.ProductId);
 
-                var product = _productsData.GetById(item.ProductId);
+                Product? product = _productsData.GetById(item.ProductId);
                 if (product == null)
                 {
                     return BadRequest($"O produto com ID {item.ProductId} não existe no catálogo.");

@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using OrderManagementAPI.Data;
+using OrderManagementAPI.Models;
 
 namespace OrderManagementAPI.Controllers
 {
@@ -32,7 +33,7 @@ namespace OrderManagementAPI.Controllers
             }
 
             _logger.LogInformation("Recebido pedido para consultar o produto {ProductId}", id);
-            var product = _productsData.GetById(id);
+            Product? product = _productsData.GetById(id);
 
             if (product == null)
             {

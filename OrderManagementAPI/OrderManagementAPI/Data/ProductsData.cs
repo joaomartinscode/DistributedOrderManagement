@@ -34,11 +34,11 @@ namespace OrderManagementAPI.Data
             ProductsMutex.WaitOne();
             try
             {
-                foreach (var p in Products)
+                foreach (Product product in Products)
                 {
-                    if (p.Id == id)
+                    if (product.Id == id)
                     {
-                        return p;
+                        return product;
                     }
                 }
                 return null;

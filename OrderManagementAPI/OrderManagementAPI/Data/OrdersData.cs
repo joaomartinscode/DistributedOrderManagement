@@ -26,11 +26,11 @@ namespace OrderManagementAPI.Data
             OrdersMutex.WaitOne();
             try
             {
-                foreach (var o in Orders)
+                foreach (Order order in Orders)
                 {
-                    if (o.Id == id)
+                    if (order.Id == id)
                     {
-                        return o;
+                        return order;
                     }
                 }
                 return null;
@@ -62,15 +62,15 @@ namespace OrderManagementAPI.Data
             OrdersMutex.WaitOne();
             try
             {
-                foreach (var existing in Orders)
+                foreach (Order existingOrder in Orders)
                 {
-                    if (existing.Id == updatedOrder.Id)
+                    if (existingOrder.Id == updatedOrder.Id)
                     {
-                        existing.CustomerName = updatedOrder.CustomerName;
-                        existing.Items = updatedOrder.Items;
-                        existing.Subtotal = updatedOrder.Subtotal;
-                        existing.Discount = updatedOrder.Discount;
-                        existing.Total = updatedOrder.Total;
+                        existingOrder.CustomerName = updatedOrder.CustomerName;
+                        existingOrder.Items = updatedOrder.Items;
+                        existingOrder.Subtotal = updatedOrder.Subtotal;
+                        existingOrder.Discount = updatedOrder.Discount;
+                        existingOrder.Total = updatedOrder.Total;
                         return true;
                     }
                 }
@@ -87,11 +87,11 @@ namespace OrderManagementAPI.Data
             OrdersMutex.WaitOne();
             try
             {
-                foreach (var existing in Orders)
+                foreach (Order existingOrder in Orders)
                 {
-                    if (existing.Id == id)
+                    if (existingOrder.Id == id)
                     {
-                        return Orders.Remove(existing);
+                        return Orders.Remove(existingOrder);
                     }
                 }
                 return false;
