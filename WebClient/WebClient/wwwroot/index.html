@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>Order Management System</title>
+		<link rel="stylesheet" href="style.css" />
+		<script src="script.js" defer></script>
+	</head>
+	<body>
+		<main>
+			<h1>Order Management System</h1>
+			<div id="message" role="status" aria-live="polite"></div>
+
+			<section>
+				<h2>Product Catalog</h2>
+				<button type="button" id="loadProductsButton">Load Products</button>
+				<div class="table-container">
+					<table>
+						<thead>
+							<tr>
+								<th>Product ID</th>
+								<th>Designation</th>
+								<th>Unit Price</th>
+							</tr>
+						</thead>
+						<tbody id="productsTableBody"></tbody>
+					</table>
+				</div>
+			</section>
+
+			<section>
+				<h2>Find Product by ID</h2>
+				<form id="productIdForm">
+					<label for="productID">Product ID:</label>
+					<input type="number" id="productID" min="1" step="1" required />
+					<button type="submit">Find Product</button>
+				</form>
+				<div id="productResult" aria-live="polite"></div>
+			</section>
+
+			<section>
+				<h2>Create Order</h2>
+				<form id="createOrderForm">
+					<div class="form-group">
+						<label for="customerName">Customer Name:</label>
+						<input type="text" id="customerName" required />
+					</div>
+
+					<div class="items-header">
+						<h3>Items</h3>
+						<button type="button" id="addItemButton">Add Item</button>
+					</div>
+
+					<div id="createOrderItems"></div>
+
+					<div class="form-actions">
+						<button type="submit">Submit Order</button>
+					</div>
+				</form>
+				<div id="createOrderResult" aria-live="polite"></div>
+			</section>
+
+			<section>
+				<h2>All Orders</h2>
+				<button type="button" id="loadOrdersButton">Load Orders</button>
+				<div class="table-container">
+					<table>
+						<thead>
+							<tr>
+								<th>Order ID</th>
+								<th>Customer</th>
+								<th>Date</th>
+								<th>Subtotal</th>
+								<th>Discount</th>
+								<th>Total</th>
+							</tr>
+						</thead>
+						<tbody id="ordersTableBody"></tbody>
+					</table>
+				</div>
+			</section>
+
+			<section>
+				<h2>Find Order by ID</h2>
+				<form id="orderIdForm">
+					<label for="orderID">Order ID:</label>
+					<input type="number" id="orderID" min="1" step="1" required />
+					<button type="submit">Find Order</button>
+				</form>
+				<div id="orderResult" aria-live="polite"></div>
+			</section>
+
+			<section>
+				<h2>Update Order</h2>
+				<form id="loadOrderForUpdateForm">
+					<label for="updateOrderID">Order ID to edit:</label>
+					<input type="number" id="updateOrderID" min="1" step="1" required />
+					<button type="submit">Load Order</button>
+				</form>
+
+				<form id="updateOrderForm" class="hidden">
+					<div class="form-group">
+						<label for="updateCustomerName">Customer Name:</label>
+						<input type="text" id="updateCustomerName" required />
+					</div>
+
+					<div class="items-header">
+						<h3>Items</h3>
+						<button type="button" id="updateAddItemButton">+ Add Item</button>
+					</div>
+
+					<div id="updateOrderItems"></div>
+
+					<div class="form-actions">
+						<button type="submit">Save Changes</button>
+					</div>
+				</form>
+				<div id="updateOrderResult" aria-live="polite"></div>
+			</section>
+
+			<section>
+				<h2>Delete Order</h2>
+				<form id="deleteOrderForm">
+					<label for="deleteOrderID">Order ID:</label>
+					<input type="number" id="deleteOrderID" min="1" step="1" required />
+					<button type="submit" class="btn-red">Delete Order</button>
+				</form>
+			</section>
+		</main>
+	</body>
+</html>

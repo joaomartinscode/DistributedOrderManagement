@@ -21,6 +21,7 @@ namespace OrderManagementAPI.Controllers
         public IActionResult GetProducts()
         {
             _logger.LogInformation("Recebido pedido para listar todos os produtos.");
+
             return Ok(_productsData.GetAll());
         }
 
@@ -33,6 +34,7 @@ namespace OrderManagementAPI.Controllers
             }
 
             _logger.LogInformation("Recebido pedido para consultar o produto {ProductId}", id);
+
             Product? product = _productsData.GetById(id);
 
             if (product == null)

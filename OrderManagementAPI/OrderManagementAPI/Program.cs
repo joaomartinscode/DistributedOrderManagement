@@ -9,17 +9,17 @@ builder.Services.AddSingleton<OrdersData>();
 
 builder.Services.AddCors(options =>
 {
-    options.AddDefaultPolicy(policy =>
+    options.AddPolicy("WebClient", policy =>
     {
-        policy.AllowAnyOrigin()
-              .AllowAnyMethod()
-              .AllowAnyHeader();
+        policy.WithOrigins("https://localhost:7063")
+                .AllowAnyHeader()
+                .AllowAnyMethod();
     });
 });
 
 var app = builder.Build();
 
-app.UseCors();
+app.UseCors("WebClient");
 app.UseHttpsRedirection();
 app.UseAuthorization();
 app.MapControllers();

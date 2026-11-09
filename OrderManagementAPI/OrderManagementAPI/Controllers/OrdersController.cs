@@ -23,7 +23,8 @@ namespace OrderManagementAPI.Controllers
         {
             _ordersData = ordersData;
             _productsData = productsData;
-            _grpcUrl = configuration["GrpcServices:OrderCalculatorUrl"] ?? "http://localhost:50051";
+            _grpcUrl = configuration["GrpcServices:OrderCalculatorUrl"] ??
+                throw new InvalidOperationException("");
             _logger = logger;
         }
 
@@ -31,6 +32,7 @@ namespace OrderManagementAPI.Controllers
         public IActionResult GetOrders()
         {
             _logger.LogInformation("Recebido pedido para listar todas as encomendas.");
+
             return Ok(_ordersData.GetAll());
         }
 
@@ -43,6 +45,7 @@ namespace OrderManagementAPI.Controllers
             }
 
             _logger.LogInformation("Recebido pedido para consultar a encomenda {OrderId}.", id);
+
             Order? order = _ordersData.GetById(id);
 
             if (order == null)
@@ -75,21 +78,25 @@ namespace OrderManagementAPI.Controllers
             catch (RpcException ex)
             {
                 _logger.LogError(ex, "Erro gRPC ao calcular valores da encomenda.");
+
                 if (ex.StatusCode == Grpc.Core.StatusCode.Unavailable)
                 {
                     return StatusCode(503, "Serviço de cálculo indisponível.");
                 }
+
                 return BadRequest($"Erro no cálculo da encomenda: {ex.Status.Detail}");
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Erro inesperado ao contactar o serviço gRPC.");
+
                 return StatusCode(503, "Serviço de cálculo indisponível.");
             }
 
             Order savedOrder = _ordersData.Add(order);
 
             _logger.LogInformation("Encomenda {OrderId} criada com sucesso. Total: {Total:F2} €", savedOrder.Id, savedOrder.Total);
+
             return CreatedAtAction(nameof(GetOrder), new { id = savedOrder.Id }, savedOrder);
         }
 
@@ -126,15 +133,18 @@ namespace OrderManagementAPI.Controllers
             catch (RpcException ex)
             {
                 _logger.LogError(ex, "Erro gRPC ao recalcular encomenda {OrderId}.", id);
+
                 if (ex.StatusCode == Grpc.Core.StatusCode.Unavailable)
                 {
                     return StatusCode(503, "Serviço de cálculo indisponível.");
                 }
+
                 return BadRequest($"Erro no cálculo da encomenda: {ex.Status.Detail}");
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Erro inesperado ao contactar o serviço gRPC.");
+
                 return StatusCode(503, "Serviço de cálculo indisponível.");
             }
 
@@ -150,7 +160,9 @@ namespace OrderManagementAPI.Controllers
             }
 
             Order? updatedOrder = _ordersData.GetById(id);
+
             _logger.LogInformation("Encomenda {OrderId} alterada com sucesso. Novo Total: {Total:F2} €", id, updatedOrder?.Total);
+
             return Ok(updatedOrder);
         }
 
@@ -171,7 +183,9 @@ namespace OrderManagementAPI.Controllers
             }
 
             _ordersData.Delete(id);
+
             _logger.LogInformation("Encomenda {OrderId} eliminada com sucesso.", id);
+
             return NoContent();
         }
 
