@@ -4,7 +4,8 @@ namespace OrderManagementAPI.Models
     {
         public int Id { get; set; }
         public string CustomerName { get; set; } = "";
-        public DateTime Date { get; set; }
+        public DateTime CreatedAt { get; set; }
+        public DateTime? UpdatedAt { get; set; }
 
         public List<OrderItem> Items { get; set; } = new();
 

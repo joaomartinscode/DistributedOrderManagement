@@ -47,7 +47,7 @@ namespace OrderManagementAPI.Data
             try
             {
                 order.Id = NextOrderId++;
-                order.Date = DateTime.Now;
+                order.CreatedAt = DateTime.Now;
                 Orders.Add(order);
                 return order;
             }
@@ -71,6 +71,7 @@ namespace OrderManagementAPI.Data
                         existingOrder.Subtotal = updatedOrder.Subtotal;
                         existingOrder.Discount = updatedOrder.Discount;
                         existingOrder.Total = updatedOrder.Total;
+                        existingOrder.UpdatedAt = DateTime.Now;
                         return true;
                     }
                 }

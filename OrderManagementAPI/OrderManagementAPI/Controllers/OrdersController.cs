@@ -31,7 +31,7 @@ namespace OrderManagementAPI.Controllers
         [HttpGet]
         public IActionResult GetOrders()
         {
-            _logger.LogInformation("Recebido pedido para listar todas as encomendas.");
+            _logger.LogInformation("Received request to list all orders.");
 
             return Ok(_ordersData.GetAll());
         }
@@ -41,16 +41,16 @@ namespace OrderManagementAPI.Controllers
         {
             if (id <= 0)
             {
-                return BadRequest("O ID da encomenda deve ser superior a zero.");
+                return BadRequest("Order ID must be greater than zero.");
             }
 
-            _logger.LogInformation("Recebido pedido para consultar a encomenda {OrderId}.", id);
+            _logger.LogInformation("Received request to get order {OrderId}.", id);
 
             Order? order = _ordersData.GetById(id);
 
             if (order == null)
             {
-                return NotFound("Encomenda não encontrada.");
+                return NotFound("Order not found.");
             }
 
             return Ok(order);
@@ -59,7 +59,7 @@ namespace OrderManagementAPI.Controllers
         [HttpPost]
         public async Task<IActionResult> CreateOrder([FromBody] Order order)
         {
-            _logger.LogInformation("Recebido pedido para criar nova encomenda.");
+            _logger.LogInformation("Received request to create a new order.");
 
             IActionResult? validationError = ValidateAndSetPrices(order);
 
@@ -77,25 +77,25 @@ namespace OrderManagementAPI.Controllers
             }
             catch (RpcException ex)
             {
-                _logger.LogError(ex, "Erro gRPC ao calcular valores da encomenda.");
+                _logger.LogError(ex, "gRPC error calculating order totals.");
 
                 if (ex.StatusCode == Grpc.Core.StatusCode.Unavailable)
                 {
-                    return StatusCode(503, "Serviço de cálculo indisponível.");
+                    return StatusCode(503, "Calculation service (gRPC) is currently unavailable.");
                 }
 
-                return BadRequest($"Erro no cálculo da encomenda: {ex.Status.Detail}");
+                return BadRequest($"Order calculation failed: {ex.Status.Detail}");
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Erro inesperado ao contactar o serviço gRPC.");
+                _logger.LogError(ex, "Unexpected error communicating with gRPC service.");
 
-                return StatusCode(503, "Serviço de cálculo indisponível.");
+                return StatusCode(503, "Calculation service (gRPC) is currently unavailable.");
             }
 
             Order savedOrder = _ordersData.Add(order);
 
-            _logger.LogInformation("Encomenda {OrderId} criada com sucesso. Total: {Total:F2} €", savedOrder.Id, savedOrder.Total);
+            _logger.LogInformation("Order {OrderId} created successfully. Total: {Total:F2} €", savedOrder.Id, savedOrder.Total);
 
             return CreatedAtAction(nameof(GetOrder), new { id = savedOrder.Id }, savedOrder);
         }
@@ -105,15 +105,15 @@ namespace OrderManagementAPI.Controllers
         {
             if (id <= 0)
             {
-                return BadRequest("O ID da encomenda deve ser superior a zero.");
+                return BadRequest("Order ID must be greater than zero.");
             }
 
-            _logger.LogInformation("Recebido pedido para alterar a encomenda {OrderId}.", id);
+            _logger.LogInformation("Received request to update order {OrderId}.", id);
 
             Order? existingOrder = _ordersData.GetById(id);
             if (existingOrder == null)
             {
-                return NotFound("Encomenda não encontrada.");
+                return NotFound("Order not found.");
             }
 
             IActionResult? validationError = ValidateAndSetPrices(order);
@@ -132,20 +132,20 @@ namespace OrderManagementAPI.Controllers
             }
             catch (RpcException ex)
             {
-                _logger.LogError(ex, "Erro gRPC ao recalcular encomenda {OrderId}.", id);
+                _logger.LogError(ex, "gRPC error recalculating order {OrderId}.", id);
 
                 if (ex.StatusCode == Grpc.Core.StatusCode.Unavailable)
                 {
-                    return StatusCode(503, "Serviço de cálculo indisponível.");
+                    return StatusCode(503, "Calculation service (gRPC) is currently unavailable.");
                 }
 
-                return BadRequest($"Erro no cálculo da encomenda: {ex.Status.Detail}");
+                return BadRequest($"Order calculation failed: {ex.Status.Detail}");
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Erro inesperado ao contactar o serviço gRPC.");
+                _logger.LogError(ex, "Unexpected error communicating with gRPC service.");
 
-                return StatusCode(503, "Serviço de cálculo indisponível.");
+                return StatusCode(503, "Calculation service (gRPC) is currently unavailable.");
             }
 
             order.Id = id;
@@ -156,12 +156,12 @@ namespace OrderManagementAPI.Controllers
             bool updated = _ordersData.Update(order);
             if (!updated)
             {
-                return NotFound("Encomenda não encontrada para atualização.");
+                return NotFound("Order not found for update.");
             }
 
             Order? updatedOrder = _ordersData.GetById(id);
 
-            _logger.LogInformation("Encomenda {OrderId} alterada com sucesso. Novo Total: {Total:F2} €", id, updatedOrder?.Total);
+            _logger.LogInformation("Order {OrderId} updated successfully. New total: {Total:F2} €", id, updatedOrder?.Total);
 
             return Ok(updatedOrder);
         }
@@ -171,20 +171,20 @@ namespace OrderManagementAPI.Controllers
         {
             if (id <= 0)
             {
-                return BadRequest("O ID da encomenda deve ser superior a zero.");
+                return BadRequest("Order ID must be greater than zero.");
             }
 
-            _logger.LogInformation("Recebido pedido para eliminar a encomenda {OrderId}.", id);
+            _logger.LogInformation("Received request to delete order {OrderId}.", id);
 
             Order? existing = _ordersData.GetById(id);
             if (existing == null)
             {
-                return NotFound("Encomenda não encontrada.");
+                return NotFound("Order not found.");
             }
 
             _ordersData.Delete(id);
 
-            _logger.LogInformation("Encomenda {OrderId} eliminada com sucesso.", id);
+            _logger.LogInformation("Order {OrderId} deleted successfully.", id);
 
             return NoContent();
         }
@@ -211,17 +211,17 @@ namespace OrderManagementAPI.Controllers
         {
             if (order == null)
             {
-                return BadRequest("Os dados da encomenda são obrigatórios.");
+                return BadRequest("Order data is required.");
             }
 
             if (string.IsNullOrWhiteSpace(order.CustomerName))
             {
-                return BadRequest("O nome do cliente é obrigatório.");
+                return BadRequest("Customer name cannot be empty.");
             }
 
             if (order.Items == null || order.Items.Count == 0)
             {
-                return BadRequest("A encomenda deve conter pelo menos um produto.");
+                return BadRequest("The order must contain at least one item.");
             }
 
             List<int> seenProductIds = [];
@@ -230,24 +230,24 @@ namespace OrderManagementAPI.Controllers
             {
                 if (item.ProductId <= 0)
                 {
-                    return BadRequest("O ID do produto deve ser superior a zero.");
+                    return BadRequest("Product ID must be greater than zero.");
                 }
 
                 if (item.Quantity <= 0)
                 {
-                    return BadRequest("A quantidade do produto deve ser superior a zero.");
+                    return BadRequest("Product quantity must be greater than zero.");
                 }
 
                 if (seenProductIds.Contains(item.ProductId))
                 {
-                    return StatusCode(409, "Não é permitido adicionar o mesmo produto mais de uma vez na mesma encomenda.");
+                    return StatusCode(409, $"Duplicate product (ID {item.ProductId}): You cannot add the same product multiple times in the same order. Please combine the quantities into a single item.");
                 }
                 seenProductIds.Add(item.ProductId);
 
                 Product? product = _productsData.GetById(item.ProductId);
                 if (product == null)
                 {
-                    return BadRequest($"O produto com ID {item.ProductId} não existe no catálogo.");
+                    return BadRequest($"Product with ID {item.ProductId} does not exist in the catalog.");
                 }
 
                 item.UnitPrice = product.UnitPrice;

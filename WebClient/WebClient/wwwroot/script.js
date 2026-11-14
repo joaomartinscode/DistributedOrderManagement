@@ -15,6 +15,7 @@ const createOrderItems = document.getElementById("createOrderItems");
 const updateOrderItems = document.getElementById("updateOrderItems");
 const updateOrderForm = document.getElementById("updateOrderForm");
 
+let cachedProducts = [];
 let currentUpdateOrderId = null;
 
 function showMessage(message, isError = false) {
@@ -24,6 +25,32 @@ function showMessage(message, isError = false) {
 
 function formatPrice(value) {
 	return Number(value).toFixed(2);
+}
+
+async function extractErrorMessage(response) {
+	let text = "";
+
+	try {
+		text = await response.text();
+		return JSON.parse(text);
+	} catch (e) {
+		if (text) {
+			return text;
+		}
+
+		switch (response.status) {
+			case 400:
+				return "Bad Request (400): The submitted data is invalid.";
+			case 404:
+				return "Not Found (404): The requested resource was not found.";
+			case 409:
+				return "Conflict (409): The request conflicts with existing data (e.g., duplicate product lines).";
+			case 503:
+				return "Service Unavailable (503): The calculation service (gRPC) is currently unavailable.";
+			default:
+				return `Error (${response.status}): The request could not be completed.`;
+		}
+	}
 }
 
 async function getJsonFromServer(url) {
@@ -41,16 +68,8 @@ async function getJsonFromServer(url) {
 	}
 
 	if (!response.ok) {
-		switch (response.status) {
-			case 400:
-				throw new Error("Invalid request parameters.");
-			case 404:
-				throw new Error("Item not found.");
-			case 500:
-				throw new Error("The server could not complete the request.");
-			default:
-				throw new Error("The request could not be completed.");
-		}
+		const errorMsg = await extractErrorMessage(response);
+		throw new Error(errorMsg);
 	}
 
 	try {
@@ -77,18 +96,8 @@ async function sendJsonToServer(url, method, data) {
 	}
 
 	if (!response.ok) {
-		switch (response.status) {
-			case 400:
-				throw new Error("Invalid request parameters.");
-			case 404:
-				throw new Error("Order not found.");
-			case 409:
-				throw new Error("Conflict with existing resource.");
-			case 503:
-				throw new Error("Calculation service unavailable.");
-			default:
-				throw new Error("The request could not be completed.");
-		}
+		const errorMsg = await extractErrorMessage(response);
+		throw new Error(errorMsg);
 	}
 
 	if (response.status === 204) {
@@ -105,6 +114,7 @@ async function sendJsonToServer(url, method, data) {
 async function loadProducts(showMessageBanner = true) {
 	try {
 		const products = await getJsonFromServer(PRODUCTS_API_URL);
+		cachedProducts = products;
 		displayProducts(products);
 
 		if (showMessageBanner) {
@@ -216,18 +226,47 @@ function getOrderItems(itemsList) {
 }
 
 function displayOrderResult(element, order) {
+	element.replaceChildren();
+
 	const lines = [
 		`Order ID: ${order.id}`,
 		`Customer: ${order.customerName}`,
-		`Date: ${new Date(order.date).toLocaleString()}`,
+		`Created At: ${new Date(order.createdAt).toLocaleString()}`,
+	];
+
+	if (order.updatedAt) {
+		lines.push(`Updated At: ${new Date(order.updatedAt).toLocaleString()}`);
+	}
+
+	for (const line of lines) {
+		const paragraph = document.createElement("p");
+		paragraph.textContent = line;
+		element.appendChild(paragraph);
+	}
+
+	if (order.items && order.items.length > 0) {
+		const itemsTitle = document.createElement("p");
+		itemsTitle.innerHTML = "<strong>Items:</strong>";
+		element.appendChild(itemsTitle);
+
+		const list = document.createElement("ul");
+		for (const item of order.items) {
+			const li = document.createElement("li");
+			const product = cachedProducts.find((p) => p.id === item.productId);
+			const name = product ? product.designation : `Product #${item.productId}`;
+			li.textContent = `${name} — Quantity: ${item.quantity} × ${formatPrice(item.unitPrice)} €`;
+			list.appendChild(li);
+		}
+		element.appendChild(list);
+	}
+
+	const totalLines = [
 		`Subtotal: ${formatPrice(order.subtotal)} €`,
 		`Discount: ${formatPrice(order.discount)} €`,
 		`Total: ${formatPrice(order.total)} €`,
 	];
 
-	element.replaceChildren();
-
-	for (const line of lines) {
+	for (const line of totalLines) {
 		const paragraph = document.createElement("p");
 		paragraph.textContent = line;
 		element.appendChild(paragraph);
@@ -283,10 +322,24 @@ function displayOrders(orders) {
 
 	for (const order of orders) {
 		const row = document.createElement("tr");
+
+		const itemsSummary =
+			order.items && order.items.length > 0
+				? order.items
+						.map((i) => {
+							const product = cachedProducts.find((p) => p.id === i.productId);
+							const name = product ? product.designation : `Product #${i.productId}`;
+							return `${i.quantity}x ${name}`;
+						})
+						.join(", ")
+				: "-";
+
 		const values = [
 			order.id,
 			order.customerName,
-			new Date(order.date).toLocaleString(),
+			itemsSummary,
+			new Date(order.createdAt).toLocaleString(),
+			order.updatedAt ? new Date(order.updatedAt).toLocaleString() : "-",
 			formatPrice(order.subtotal) + " €",
 			formatPrice(order.discount) + " €",
 			formatPrice(order.total) + " €",
@@ -456,6 +509,10 @@ document
 	.getElementById("deleteOrderForm")
 	.addEventListener("submit", deleteOrder);
 
-loadProducts(false);
-loadOrders(false);
-addOrderItem(createOrderItems);
+async function init() {
+	await loadProducts(false);
+	await loadOrders(false);
+	addOrderItem(createOrderItems);
+}
+
+init();

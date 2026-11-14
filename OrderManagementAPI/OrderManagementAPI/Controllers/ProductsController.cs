@@ -20,7 +20,7 @@ namespace OrderManagementAPI.Controllers
         [HttpGet]
         public IActionResult GetProducts()
         {
-            _logger.LogInformation("Recebido pedido para listar todos os produtos.");
+            _logger.LogInformation("Received request to list all products.");
 
             return Ok(_productsData.GetAll());
         }
@@ -30,16 +30,16 @@ namespace OrderManagementAPI.Controllers
         {
             if (id <= 0)
             {
-                return BadRequest("O ID do produto deve ser superior a zero.");
+                return BadRequest("Product ID must be greater than zero.");
             }
 
-            _logger.LogInformation("Recebido pedido para consultar o produto {ProductId}", id);
+            _logger.LogInformation("Received request to get product {ProductId}.", id);
 
             Product? product = _productsData.GetById(id);
 
             if (product == null)
             {
-                return NotFound("Produto não encontrado.");
+                return NotFound("Product not found.");
             }
 
             return Ok(product);
