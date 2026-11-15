@@ -28,16 +28,12 @@ function formatPrice(value) {
 }
 
 async function extractErrorMessage(response) {
-	let text = "";
-
 	try {
-		text = await response.text();
-		return JSON.parse(text);
-	} catch (e) {
-		if (text) {
-			return text;
-		}
-
+		const data = await response.json();
+		return typeof data === "string"
+			? data
+			: data.message || data.title || "Request failed.";
+	} catch {
 		switch (response.status) {
 			case 400:
 				return "Bad Request (400): The submitted data is invalid.";
@@ -328,7 +324,9 @@ function displayOrders(orders) {
 				? order.items
 						.map((i) => {
 							const product = cachedProducts.find((p) => p.id === i.productId);
-							const name = product ? product.designation : `Product #${i.productId}`;
+							const name = product
+								? product.designation
+								: `Product #${i.productId}`;
 							return `${i.quantity}x ${name}`;
 						})
 						.join(", ")
